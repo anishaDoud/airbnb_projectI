@@ -30,7 +30,7 @@ console.log('come to edit home', homeId, editing);
 };
 
 exports.getHostHomes = (req, res, next) => {
-  Home.fetchAll().then(registeredHomes =>
+  Home.find().then(registeredHomes =>
     res.render("host/host-home-list", {
       registeredHomes: registeredHomes,
       pageTitle: "Host Homes List",
@@ -41,7 +41,7 @@ exports.getHostHomes = (req, res, next) => {
 
 exports.postAddHome = (req, res, next) => {
   const { houseName, price, rating, photoUrl, description } = req.body;
-  const home = new Home(houseName, price, rating, photoUrl, description);
+  const home = new Home({houseName, price, rating, photoUrl, description});
   home.save().then(() => {
     console.log("Home added successfully");
   });
@@ -53,22 +53,52 @@ exports.postEditHome = (req, res, next) => {
   console.log(req);
   const {houseName, price, rating, photoUrl, description, _id} = req.body;
   console.log('Came to edit home with id1: ', _id);
-  const home = new Home(houseName, price, rating, photoUrl, description, _id);
-  console.log('here home is make', home);
-  home.save().then(result  => {
-    console.log('homeUpdated',result);
+  Home.findById(_id).then((home)=>{
+    home.houseName = houseName,
+    home.price = price,
+    home.rating = rating,
+    home.photoUrl = photoUrl,
+    home.description = description,
+    home.save().then((result)=>{
+      console.log("after save home",result);
+    }).catch(err=>{
+      console.log('Error while updating home',err);
+    });
+    res.redirect('/host/host-home-list');
+  }).catch(err=>{
+    console.log('Error while finding Home',err);
   });
-    res.redirect("/host/host-home-list");
-
 };
 
 exports.postDeleteHome = (req, res, next) => {
   const homeId = req.params.homeId;
   console.log('Came to delete ', homeId);
-  Home.deleteById(homeId).then(() => {
+  Home.findByIdAndDelete(homeId).then(() => {
     res.redirect("/host/host-home-list");
   }).catch(error => {
     console.log('Error while deleting ', error);
     res.redirect("/host/host-home-list");
   });
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

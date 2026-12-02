@@ -1,49 +1,46 @@
 // Core Modules
-const {ObjectId} = require("mongodb");  
-const {getDb} = require("../utils/databaseUtil");  
+// //  this.houseName = houseName;
+//     this.price = price;
+// this.location = location
+//     this.rating = rating;
+//     this.photoUrl = photoUrl;
+//     this.description = description;
+//     this._id = _id;
+// save()
+//  find
+// findById
+// deleteById//
+const {mongoose} = require("mongoose");
+const favourite = require("./favourite");
 
-module.exports = class Home {
-  constructor(houseName, price, rating, photoUrl, description, _id) {
-    this.houseName = houseName;
-    this.price = price;
-    this.rating = rating;
-    this.photoUrl = photoUrl;
-    this.description = description;
-    this._id = _id;
-  }
-
-  save() {
-        const db = getDb();
-    if(this._id){
-      const updateFields = {
-        houseName: this.houseName,
-        price: this.price,
-        rating: this.rating,
-        photoUrl: this.photoUrl,
-        description: this.description
-      };
-      return db.collection("homes").updateOne({_id: new ObjectId(String(this._id))}, {$set:updateFields});
-    }else{
-          return db.collection("homes").insertOne(this);  
-
-    }
+const homeSchema = mongoose.Schema({
+  houseName :{
+    type: String,
+    required: true
+  },
+  price:{
+     type: String,
+    required: true
+  },
+rating: {
+  type: String,
+  required: true
+},
+photoUrl: {
+  type: String,
+  required: true
+},
+description: {
+  type: String,
+  required: true
 }
+});
 
-  static fetchAll() {
-        const db = getDb();
-        console.log('fetchAll called');
-        return db.collection('homes').find().toArray();
-  }
+homeSchema.pre('findOneAndDelete', async function() {
+  const homeId = this.getQuery()._id;
+  console.log('Deleting home with ID:', homeId);
+  await favourite.deleteMany({ houseId: homeId });
 
-  static findById(homeId, callback) {
-    console.log('findById called',homeId);
-    const db = getDb();
-     return db.collection('homes')
-     .find({_id: new ObjectId(String(homeId))})
-     .next();
-  }
+});  
 
-  static deleteById(homeId, callback) {
-    const db = getDb();
-    return db.collection('homes').deleteOne({_id: new ObjectId(String(homeId))});  }
-};
+module.exports  = mongoose.model('Home',homeSchema);

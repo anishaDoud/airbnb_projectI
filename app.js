@@ -6,10 +6,9 @@
 const path = require('path');
 const dns = require("node:dns");
 const { MongoClient } = require("mongodb");
-const mongoConnect = require("./utils/databaseUtil").mongoConnect;
+const {default: mongoose} = require("mongoose");
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
-const uri = "mongodb+srv://anisha9039999_db_user:lQw67INDUlLIt4M4@cluster0.uufghzb.mongodb.net/";
 
 // External Modulec
 const express = require('express');
@@ -34,12 +33,16 @@ app.use(express.static(path.join(rootDir, 'public')))
 app.use(errorsController.pageNotFound);
 
 const PORT = 3022;
-mongoConnect(() => {
-  app.listen(PORT, () => {
+const DB_PATH ="mongodb+srv://airbnb:Anisha123@cluster0.czbwiyt.mongodb.net/"
+mongoose.connect(DB_PATH).then(()=>{
+  console.log("mongoDb is connected");
+   app.listen(PORT, () => {
     console.log(`Server running on address http://localhost:${PORT}`);
   });
-});
-
+}
+).catch(err=>{
+  console.log("error while connecting to mongoDb",err);
+})
 // const dns = require("node:dns");
 // const { MongoClient } = require("mongodb");
 
